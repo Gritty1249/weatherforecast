@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#151d49" />
+    <title>天气预报</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="phone-frame">
+        <section class="hero-card">
+          <div class="hero-top">
+            <div>
+              <p class="eyebrow">实时天气</p>
+              <h1 id="locationName">定位中...</h1>
+              <p class="hero-date" id="todayLabel">--</p>
+            </div>
+            <button class="ghost-btn" id="locateButton" type="button">重新定位</button>
+          </div>
+
+          <div class="hero-badges">
+            <div class="badge">
+              <span class="badge-label">PM2.5</span>
+              <strong id="pm25Value">--</strong>
+            </div>
+            <div class="badge">
+              <span class="badge-label">UV</span>
+              <strong id="uvSummary">--</strong>
+            </div>
+          </div>
+
+          <div class="hero-condition">
+            <p id="conditionText">等待定位后获取天气</p>
+            <p id="tempRange">--</p>
+          </div>
+
+          <div class="hero-temp">
+            <span id="currentTemp">--</span>
+            <div class="feels-like">
+              <span>体感</span>
+              <strong id="feelsLike">--</strong>
+            </div>
+          </div>
+
+          <section class="hourly-section panel">
+            <div class="section-head">
+              <h2>逐小时</h2>
+              <span id="lastUpdated">尚未更新</span>
+            </div>
+            <div class="hourly-chart">
+              <svg id="hourlySvg" viewBox="0 0 320 96" preserveAspectRatio="none" aria-hidden="true">
+                <path class="hourly-fill" id="hourlyArea"></path>
+                <path class="hourly-line" id="hourlyLine"></path>
+              </svg>
+            </div>
+            <div class="hourly-list" id="hourlyList"></div>
+          </section>
+        </section>
+
+        <section class="panel forecast-panel">
+          <div class="section-head">
+            <h2>未来天气</h2>
+            <span>7天预报</span>
+          </div>
+          <div class="forecast-list" id="forecastList"></div>
+        </section>
+
+        <section class="metrics-grid">
+          <article class="metric-card">
+            <p class="metric-title">体感</p>
+            <div class="metric-bar metric-bar-heat">
+              <span id="heatBarIndicator"></span>
+            </div>
+            <div class="metric-main">
+              <strong id="metricFeels">--</strong>
+              <span id="metricFeelsSummary">--</span>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <p class="metric-title">风力</p>
+            <div class="wind-dial">
+              <div class="wind-arrow" id="windArrow"></div>
+              <span class="wind-center">
+                <strong id="windSpeed">--</strong>
+                <small id="windScale">--</small>
+              </span>
+            </div>
+            <p class="metric-foot" id="windDirection">--</p>
+          </article>
+
+          <article class="metric-card">
+            <p class="metric-title">湿度</p>
+            <div class="metric-main">
+              <strong id="humidityValue">--</strong>
+              <span id="humiditySummary">--</span>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <p class="metric-title">紫外线</p>
+            <div class="metric-bar metric-bar-uv">
+              <span id="uvBarIndicator"></span>
+            </div>
+            <div class="metric-main">
+              <strong id="uvValue">--</strong>
+              <span id="uvLevel">--</span>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <p class="metric-title">能见度</p>
+            <div class="metric-main">
+              <strong id="visibilityValue">--</strong>
+              <span id="visibilitySummary">--</span>
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <p class="metric-title">气压</p>
+            <div class="pressure-gauge">
+              <div class="gauge-needle" id="pressureNeedle"></div>
+            </div>
+            <div class="metric-main">
+              <strong id="pressureValue">--</strong>
+              <span id="pressureSummary">--</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel air-panel">
+          <div class="section-head">
+            <h2>空气质量</h2>
+            <button class="ghost-btn small" id="refreshNow" type="button">立即刷新</button>
+          </div>
+          <div class="air-quality-grid">
+            <div class="aqi-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ffcf4c" />
+                    <stop offset="50%" stop-color="#ff7d54" />
+                    <stop offset="100%" stop-color="#a84dff" />
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="46" class="ring-base"></circle>
+                <circle cx="60" cy="60" r="46" class="ring-value" id="aqiRing"></circle>
+              </svg>
+              <div class="aqi-content">
+                <span>空气质量</span>
+                <strong id="aqiValue">--</strong>
+                <p id="aqiLevel">--</p>
+              </div>
+            </div>
+            <div class="pollutants" id="pollutantList"></div>
+          </div>
+        </section>
+
+        <section class="panel sun-panel">
+          <div class="section-head">
+            <h2>日出日落</h2>
+            <span id="sunSummary">--</span>
+          </div>
+          <div class="sun-graphic">
+            <svg viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M10 98 Q160 8 310 98" class="sun-arc"></path>
+            </svg>
+            <div class="sun-marker" id="sunMarker">☾</div>
+          </div>
+          <div class="sun-times">
+            <div>
+              <span>日出</span>
+              <strong id="sunriseValue">--</strong>
+            </div>
+            <div>
+              <span>日落</span>
+              <strong id="sunsetValue">--</strong>
+            </div>
+            <div>
+              <span>月出</span>
+              <strong id="moonriseValue">--</strong>
+            </div>
+            <div>
+              <span>月落</span>
+              <strong id="moonsetValue">--</strong>
+            </div>
+          </div>
+          <p class="source-note" id="statusMessage">等待定位权限</p>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop hidden" id="permissionModal" role="dialog" aria-modal="true" aria-labelledby="permissionTitle">
+      <div class="permission-modal">
+        <p class="eyebrow">位置权限</p>
+        <h2 id="permissionTitle">允许获取你当前的位置吗？</h2>
+        <p>
+          首次打开页面会请求浏览器定位权限，用于获取你所在位置对应的天气，并在页面停留期间自动更新。
+        </p>
+        <div class="modal-actions">
+          <button class="ghost-btn" id="dismissPermission" type="button">稍后再说</button>
+          <button class="primary-btn" id="grantPermission" type="button">允许定位</button>
+        </div>
+      </div>
+    </div>
+
+    <template id="hourlyItemTemplate">
+      <div class="hourly-item">
+        <span class="hourly-time"></span>
+        <span class="hourly-icon"></span>
+        <strong class="hourly-temp"></strong>
+      </div>
+    </template>
+
+    <template id="forecastItemTemplate">
+      <div class="forecast-item">
+        <div class="forecast-meta">
+          <strong class="forecast-date"></strong>
+          <span class="forecast-weekday"></span>
+        </div>
+        <div class="forecast-icon"></div>
+        <div class="forecast-condition"></div>
+        <div class="forecast-range"></div>
+      </div>
+    </template>
+
+    <template id="pollutantTemplate">
+      <div class="pollutant-item">
+        <span class="pollutant-label"></span>
+        <strong class="pollutant-value"></strong>
+        <div class="pollutant-bar"><span></span></div>
+      </div>
+    </template>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
